@@ -71,12 +71,17 @@ OVA 파일은 [OneDrive 공유 폴더](https://1drv.ms/f/c/d5b3e33f85008b00/IgAA
 | 3~6장(`ch3/3.1.3`, 쿠버네티스 1.36.0) | `3.1.3/arm64` 폴더 | `3.1.3/x86` 폴더 |
 | 7장(`ch7/7.1.1`, 쿠버네티스 1.36.1) | `7.1.1/arm64` 폴더 | `7.1.1/x86` 폴더 |
 
-다음 순서로 가져옵니다. 맥(애플 실리콘, 인텔)과 윈도에서 확인했습니다.
+다음 순서로 가져옵니다. 애플 실리콘 맥과 윈도에서 확인했습니다.
 
-1. (맥만 해당) 베이그런트로 실습 환경을 만든 적이 없다면 가상 머신끼리 통신할 호스트 전용 네트워크를 먼저 만듭니다. `vagrant up`을 한 번이라도 실행했다면 이 네트워크가 이미 있으므로 건너뜁니다.
+1. (맥만 해당) 가상 머신끼리 통신할 호스트 전용 네트워크를 준비합니다. 먼저 터미널에서 `VBoxManage list hostonlynets`를 실행해 결과에 `vagrantnet-vbox1`이 있는지 확인합니다. 없으면 다음 명령으로 만듭니다.
    ```bash
-   VBoxManage hostonlynet add --name vagrantnet-vbox1 --netmask 255.255.255.0 --lower-ip 192.168.1.0 --upper-ip 192.168.1.0 --enable
+   VBoxManage hostonlynet add --name vagrantnet-vbox1 --netmask 255.255.255.0 --lower-ip 192.168.1.1 --upper-ip 192.168.1.254 --enable
    ```
+   이미 있다면 `vagrantnet-vbox1` 항목의 `LowerIP`를 봅니다. `192.168.1.1`이면 그대로 둡니다. `192.168.1.0`이면 가상 머신을 모두 끈 뒤 다음 명령으로 주소 범위를 넓힙니다.
+   ```bash
+   VBoxManage hostonlynet modify --name vagrantnet-vbox1 --lower-ip 192.168.1.1 --upper-ip 192.168.1.254
+   ```
+   `vagrant up`이 만든 네트워크와 이 README의 이전 안내대로 만든 네트워크는 `LowerIP`와 `UpperIP`가 모두 `192.168.1.0`입니다. 이 상태로는 macOS 27.3에서 가상 머신이 켜지지 않는 것을 확인했습니다.
 2. 버추얼박스의 **파일 > 가상 시스템 가져오기**로 OVA 파일 4개를 하나씩 가져옵니다. 설정은 기본값 그대로 둡니다.
 3. 가상 머신 4대를 시작하고 1~2분 정도 기다린 뒤 타비로 cp-k8s(127.0.0.1:60010)에 접속해 `kubectl get nodes`로 노드 4대가 모두 Ready인지 확인합니다.
 
